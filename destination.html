@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Every Weekend | Destinations</title>
+    <!-- Favicon Icon -->
+    <link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
+
+     <!-- Font Awesome CDN -->
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+ 
+     <!-- Links To All Style Files -->
+     <link rel="stylesheet" href="./main.css">
+    <link rel="stylesheet" href="./theme.css">
+<style>
+    main{
+        position: relative;
+    }
+    .btn-small{
+        background-image: none;
+        background-color: var(--primary);
+    }
+
+    .destinations{
+        padding-block: 2rem;
+        display: grid;
+        grid-template-columns:1fr 1fr 1fr 1fr;
+        grid-template-areas: 
+        "toolbar toolbar toolbar toolbar"
+        "sidebar maincontent maincontent maincontent";
+        gap:3rem 2rem;
+    }
+    .toolbar{
+        width:100%;
+        grid-area: toolbar;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--background-light);
+    }
+    
+    .col-btns{
+        display: flex;
+    }
+    .col-btn{
+        margin-left: 0.5rem;
+        color:var(--background-light);
+        background-color: transparent;
+        border:2px solid var(--background-light);
+    }
+    .col-active{
+        color:var(--white);
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+    /* Sidebar CSS */
+    .sidebar{
+        display: flex;
+        flex-direction: column;
+        border: 4px solid var(--white);
+        border-radius: 1rem;
+        padding-block: 2rem;
+        padding-inline: 1rem;
+        align-self: flex-start;
+    }
+
+    .sidebar hr{
+        margin-block: 1rem;
+    }
+
+    .sidebar>div>h4{
+        margin-bottom: 0.75rem;
+    }
+    .sidebar .btn-small{
+        font-size: 0.75rem;
+        display: inline;
+    }
+    .sidebar .btn-small:first-of-type{
+        margin-right: 0.5rem;
+    }
+    .sidebar .btn-small:last-of-type{
+        margin: 0;
+    }
+    .sidebar .filter-country > select{
+        padding:0.25rem 0.5rem;
+        background-color: transparent !important;
+        border: 2px solid var(--white-light);
+        color: var(--white-light);
+        cursor: pointer;
+        border-radius: 8px;
+    }
+    .sidebar .filter-country > select >option{
+        background-color: var(--background-light);
+        color:var(--white);
+        cursor: pointer;
+    }
+
+    .filter-rating i{
+        color: var(--highlight);
+    }
+    .filter-rating>div{
+        cursor: pointer;
+    }
+
+    .filter-price>.filter-price-option{
+        cursor: pointer;
+        transition: color 0.25s ease-out;
+        color: var(--white-light);
+    }
+    .filter-price>.filter-price-option:hover{
+        color:var(--primary);
+    }
+    /* Styling for Cards */
+    .main-content{
+        grid-area: maincontent;
+        position: relative;
+        min-height: 50vh;
+        padding: 2rem;
+        /* background-color: var(--background-light); */
+        border-radius: 2rem;
+        border: 8px solid var(--white);
+    }
+    #blank{
+        display: grid;
+        grid-template-columns: repeat(2,1fr);
+        gap: 2rem 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+    }
+    #loader{
+        display:none;
+        width: 150px;
+        height: 150px;
+        position: absolute;
+        top: 50%;
+        left:50%;
+        transform: translate(-50%,-50%);
+        z-index: 10000;
+    }
+    .destination-card{
+        background-color: var(--background-dark);
+        overflow: hidden;
+        border-radius: 2rem;
+        border:2px solid var(--background-light)
+    }
+    
+    .destination-card img{
+        object-fit: cover;
+        max-height: 250px;
+        height: 200px;
+        width: 100%;
+    }
+    .destination-card> div{
+        padding:1rem;
+        position: relative;
+    }
+    .destination-card>div .fa-plane-departure{
+        position: absolute;
+        bottom: -25%;
+        right: -2%;
+        font-size: 6rem;
+        color:var(--background-light);
+        opacity: 0.2;
+    }
+    .destination-card> div h4{
+        display: inline;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    .destination-rating{
+        display:inline;
+        color:var(--highlight);
+        font-size: 0.75rem;
+    }
+    .destination-card> div p{
+        color:var(--white-light);
+        margin-bottom: 1rem;
+    }
+    .destination-card>div p span{
+        font-size: 2rem;
+        font-weight: bolder;
+        color:var(--highlight);
+    }
+
+    .view-details{
+        color:var(--primary);
+        background-color: transparent;
+        border:1px solid var(--primary);
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Destination Modal Styling */
+
+    #destination-dialog{
+        max-height: 80vh;
+        width:min(60rem,100%);
+        position: fixed;
+        top:50%;
+        left:50%;
+        transform: translate(-50%,-50%);
+        background-color: var(--background-dark);
+        padding:2rem;
+        border-radius: 2rem;
+        border:none;
+        border:2px solid var(--background-light);
+        display:none;/* toggling on off using js*/
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        grid-template-areas: 
+        "back back back back"
+        "mainImage mainImage mainImage mainImage"
+        "imgRow imgRow imgRow imgRow"
+        "Desc Desc Desc Desc"
+        "Act Act Act Act"
+        "Att Att Att Att"
+        "back2 back2 back2 back2";
+        gap:1rem;
+        overflow-x: hidden;
+    }
+    #destination-dialog::backdrop{
+       background:#0008; 
+    }
+    #destination-dialog::-webkit-scrollbar{
+        width:0.5em;
+    }
+    #destination-dialog::-webkit-scrollbar-track{
+        background-color: transparent !important;
+        margin-block: 3em;
+        /* border: 20px solid transparent; */
+        background-clip: content-box;
+    }
+    #destination-dialog::-webkit-scrollbar-thumb{
+        background-color: var(--background-light);
+        border-radius: 50px;
+        border:4px solid transparent !important;
+    }
+    .close-destination:first-of-type{
+        grid-area: back;
+        grid-column: span 1;
+    }
+    .close-destination:last-of-type{
+        grid-area: back2;
+        grid-column: span 1;
+    }
+
+    #destination-img-container{
+        width:100%;
+        grid-area: mainImage;
+        height: 30rem;
+        border:1rem;
+        overflow: hidden !important;
+    }
+    #destination-img-container img{
+        height: 30rem;
+        width: 100%;
+    }
+    #destination-img-container img,
+    #destination-img-row img{
+        object-fit: cover;
+        border-radius: 2rem;
+    }
+    #destination-img-row{
+        grid-area:imgRow;
+        display:flex;
+        align-items: center;
+        justify-content: space-between;
+        gap:1rem;
+        margin-bottom: 2rem;
+    }
+    #destination-img-row img{
+        height: 200px;
+        width: 24%;
+        border-radius: 1rem;
+    }
+    #destination-description{
+        grid-area: Desc;
+        margin-bottom: 1rem;
+    }
+    #destination-description>*{
+        margin-block:0.5rem;
+    }
+    #destination-activity{
+        grid-area: Act;
+        margin-bottom: 1rem;
+    }
+    #destination-attractions{
+        grid-area: Att;
+        margin-bottom: 1rem;
+    }
+    #destination-activity>h4,
+    #destination-attractions>h4{
+        margin-bottom: 1rem;
+    }
+    #destination-activity>div,
+    #destination-attractions>div{
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap:1rem;
+    }
+    
+    #destination-activity>div>*,
+    #destination-attractions>div>*{
+        margin-right: 0.5rem;
+    }
+    #destination-activity>div:last-child,
+    #destination-attractions>div:last-child{
+        margin:0;
+    }
+    .dest-card{
+        width:33%;
+        height: 200px;
+        overflow: hidden;
+        position: relative;
+    }
+    .dest-card h5{
+        opacity: 0;
+        cursor: pointer;
+        transition:opacity 1s ease-out;
+    }
+    .dest-card:hover h5{
+        opacity: 1;
+        position: absolute;
+        top: 50%;
+        left:50%;
+        transform:translate(-50%, -50%) !important;
+        z-index: 1;
+        color:var(--white);
+        background-color: #0009;
+        display:grid;
+        place-items: center;
+        overflow: hidden !important;
+        padding:1rem;
+        border-radius: 1rem;
+    }
+
+    #destination-activity>div img,
+    #destination-attractions>div img{
+        width: 100%;
+        height: 100%;
+        border-radius: 1rem;
+        object-fit: cover;
+    }
+    
+    
+    /* Pagination Buttons Styling */
+    #pagination-container{
+        display:flex;
+        align-items: center;
+        justify-content: center;
+        border-top: 1px solid var(--background-light);
+        padding-top: 2rem;
+    }
+    #pagination-container .btn-small{
+        color:var(--background-light);
+        background-color: transparent;
+        border:2px solid var(--background-light);
+        width: 4rem;
+        background-image:none;
+        /* border:1px solid var(--primary); */
+    }
+    #pagination-container>*{
+        margin-inline: 0.25rem;
+    }
+    #pagination-container .btn-small.page-active{
+        color:var(--white);
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    /* ---- search, filters, cards and paging ---- */
+    .toolbar{gap:1rem;flex-wrap:wrap}
+    #mainsearch{display:flex;align-items:center;gap:.5rem;flex:1;max-width:36rem}
+    #mainsearch input{flex:1;min-width:0;width:100%;color:#111}
+    .toolbar-right{display:flex;align-items:center;gap:.75rem}
+    #filters-toggle{display:none}
+    .col-btn{color:var(--white)} .col-btn.col-active{color:var(--on-primary)}
+    .sidebar{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}
+    .opt{display:block;width:100%;text-align:left;background:transparent;color:var(--white-light);border:1px solid transparent;border-radius:.6rem;padding:.35rem .6rem;cursor:pointer;font-size:.9rem;transition:color .2s}
+    .opt:hover{color:var(--primary)}
+    .opt[aria-pressed="true"]{border-color:var(--primary);color:var(--primary);font-weight:600}
+    .sidebar select{width:100%;padding:.4rem .6rem;background:transparent;border:2px solid var(--white-light);color:var(--white);border-radius:8px;cursor:pointer}
+    .sidebar select option{background:var(--background-dark);color:var(--white)}
+    #clear-filters{margin-top:1.25rem;align-self:flex-start}
+    .destination-card>.thumb{padding:0;position:relative}
+    .destination-card .badge{position:absolute;top:.75rem;left:.75rem;background:rgba(0,0,0,.6);color:#fff;padding:.15rem .65rem;border-radius:50px;font-size:.75rem}
+    .destination-card small{font-size:.75rem;color:var(--white-light)}
+    .destination-card .btn-small{margin-top:.25rem}
+    #result-info{color:var(--white-light);font-size:.9rem;margin-bottom:1rem}
+    #notice{background:rgba(255,255,255,.08);border:1px solid var(--background-light);border-radius:1rem;padding:.75rem 1rem;margin-bottom:1rem;color:var(--white-light);font-size:.9rem}
+    .empty{grid-column:1/-1;text-align:center;padding:2rem 1rem}
+    .empty h3{margin-bottom:.75rem} .empty p{margin-bottom:1rem}
+    .linklike{background:none;color:var(--highlight);text-decoration:underline;cursor:pointer;font-size:inherit;border-radius:0}
+    #pagination-container{flex-wrap:wrap}
+    #pagination-container .pg{width:auto;min-width:2.75rem;color:var(--white)}
+    #pagination-container .pg.page-active{color:var(--on-primary)}
+    #pagination-container .pg:disabled{opacity:.4;cursor:default}
+    #pagination-container .gap{color:var(--white-light)}
+    html.modal-open{overflow:hidden}
+    @media (max-width:900px){
+        #filters-toggle{display:inline-block}
+        .sidebar{display:none;position:static;max-height:none}
+        .sidebar.open{display:flex}
+        #mainsearch{max-width:none}
+    }
+</style>
+</head>
+<body class="page-destination">
+    <header>
+        <nav class="container">
+            <a href="index.html" aria-label="Every Weekend home"><img src="./assets/brand-logo.svg" alt="Every Weekend Logo"></a>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="destination.html">Destination</a></li>
+                <li><a href="feedback.html">Feedback</a></li>
+                <li><a href="prices.html">Pricing</a></li>
+            </ul>
+            <!-- <div id="toggle">
+                <label class="switch">
+                    <input type="checkbox">
+                    <span class="slider round"></span>
+                </label>
+            </div> -->
+            <div class="login-container">
+                <a href="./login.html" class="login-link"><i class="fa-solid fa-user" id="login-btn"></i></a>
+                <div style="display: none;">
+                    <a href='./checkout.html'><i class="fa-solid fa-cart-shopping" style="margin-right:1rem"></i></a>
+                    <a href="index.html" class='logout-link btn-small' style='border-radius:50px;color:var(--white)'>Log Out</a>
+                </div>       
+            </div>
+        </nav>
+    </header>
+    <main>
+        <dialog id="destination-dialog">
+            <button id="close-destination" class="btn-small view-details "><i class="fa-solid fa-arrow-left" ></i> Back</button>
+            <div id="destination-img-container">
+                <!-- Main Image of City goes here -->
+            </div>
+            <div id="destination-img-row">
+                <!-- Row of 4 images of city -->
+            </div>
+            <div id="destination-description">
+                <!-- All Description of the city goes here -->
+            </div>
+            <div id="destination-activity">
+                <!-- All the activity Images goes here -->
+            </div>
+            <div id="destination-attractions"></div>
+        </dialog>
+        <section class="container destinations">
+            <!-- Copy this searchbox If you want to use it somewhere else -->
+            <div class="toolbar">
+                <form class="searchbox" id="mainsearch" role="search">
+                    <input type="search" id="q" placeholder="Search a place, state, country or activity" aria-label="Search destinations" autocomplete="off">
+                    <button class="btn-small" type="submit">Search</button>
+                </form>
+                <div class="toolbar-right">
+                    <button type="button" class="btn-small" id="filters-toggle" aria-expanded="false" aria-controls="filters">Filters</button>
+                    <div class="col-btns">
+                        <button type="button" class="col-btn btn-small col-active" id="2-col" aria-label="Show 2 columns">2</button>
+                        <button type="button" class="col-btn btn-small" id="3-col" aria-label="Show 3 columns">3</button>
+                    </div>
+                </div>
+            </div>
+            <aside class="sidebar" id="filters" aria-label="Filters">
+                <div class="filter-rating">
+                    <h4>Rating</h4>
+                    <button type="button" class="opt" data-min="4" aria-pressed="false">★★★★ &amp; up</button>
+                    <button type="button" class="opt" data-min="3" aria-pressed="false">★★★ &amp; up</button>
+                    <button type="button" class="opt" data-min="2" aria-pressed="false">★★ &amp; up</button>
+                </div>
+                <hr>
+                <div class="filter-price">
+                    <h4>Price per person / day</h4>
+                    <div id="price-options"></div>
+                </div>
+                <hr>
+                <div class="filter-country">
+                    <h4>Country</h4>
+                    <select id="country" aria-label="Filter by country"><option value="">All countries</option></select>
+                </div>
+                <hr>
+                <div>
+                    <h4>Sort by</h4>
+                    <select id="sort" aria-label="Sort destinations">
+                        <option value="top">Top rated / best match</option>
+                        <option value="low">Price: low to high</option>
+                        <option value="high">Price: high to low</option>
+                        <option value="az">Name: A to Z</option>
+                    </select>
+                </div>
+                <button type="button" class="btn-small" id="clear-filters">Clear all filters</button>
+            </aside>
+            <div class="main-content">
+                <img src="./assets/Loader.svg" alt="loader" id="loader">
+                <div id="notice" hidden></div>
+                <p id="result-info" aria-live="polite"></p>
+                <div id="blank">
+                    <!-- all destination deta append here -->
+                </div>
+                <div id="pagination-container"></div>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <section class="articles"></section>
+        <div class="container">
+            <h1>Get started and early <span>Update</span> about our package</h1>
+            <!-- Copy this searchbox If you want to use it somewhere else -->
+            <div class="searchbox">
+                <input  type="text" placeholder="Enter your email">
+                <button class="btn" id="cta">Get Started</button>
+            </div>
+            <hr>
+            <div class="footer">
+                <a href="index.html" aria-label="Every Weekend home"><img src="./assets/brand-logo.svg" alt="Every Weekend Logo"></a>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="destination.html">Destination</a></li>
+                    <li><a href="feedback.html">Feedback</a></li>
+                    <li><a href="prices.html">Pricing</a></li>
+                </ul>
+                <p><i class="fa-regular fa-copyright"></i> 2025 Every Weekend</p>
+            </div>
+            <div class="socials">
+                <div class="social">
+                    <a href="https://www.instagram.com/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+                <div class="social">
+                    <a href="https://twitter.com/" target="_blank"><i class="fa-brands fa-twitter"></i></a>
+                </div>
+                <div class="social">
+                    <a href="https://www.facebook.com/" target="_blank"><i class="fa-brands fa-facebook"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+<script src="config.js"></script>
+<script src="main.js"></script>
+<script src="./script/data.js"></script>
+<script src="./script/destination.js"></script>
+</body>
+</html>

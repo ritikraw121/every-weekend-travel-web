@@ -1,0 +1,14 @@
+.hero-section{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:3rem;padding-block:4rem 5rem}
+.hero-content-container,.hero-image-container{min-width:0}
+.hero-content{margin-bottom:2rem}
+.hero-content h1{margin-bottom:1rem}
+.hero-content p{max-width:46ch;font-size:1.1rem}
+.hero-section .searchbox{display:flex;align-items:center;gap:.5rem;max-width:30rem}
+.hero-section .searchbox{max-width:100%}
+.hero-section .searchbox input{flex:1;width:100%;min-width:0;color:#06302e}
+.hero-image-container img{width:100%;max-height:32rem;object-fit:contain;margin-inline:auto}
+@media (max-width:900px){
+  .hero-section{grid-template-columns:minmax(0,1fr);gap:1.5rem;padding-block:1.5rem 3rem}
+  .hero-image-container{order:-1}
+  .hero-image-container img{max-height:16rem}
+}

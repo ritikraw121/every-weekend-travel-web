@@ -1,0 +1,101 @@
+/* ===== theme.css: loaded after main.css on every page ===== */
+
+/* 1. HOME PAGE COLOURS (lagoon teal + gold).
+      To recolour the WHOLE site, change "body.home" to ":root". */
+body.home{
+  --primary:#f2b134; --primary-light:#ffd877;
+  --background-dark:#06302e; --background:#0b4a47; --background-light:#2a8c80;
+  --highlight:#ffe9a8; --on-primary:#06302e;
+}
+
+
+/* 1b. PAGE COLOUR SCHEMES: every page has its own colours (edit the values to restyle a page) */
+/* Midnight indigo + coral */
+body.page-destination{--background-dark:#14123a;--background:#1f1c5c;--background-light:#4b46b8;--primary:#ff7a6b;--primary-light:#ffb0a6;--highlight:#ffd6a0;--on-primary:#1a0f2e}
+/* Plum + mint */
+body.page-prices{--background-dark:#2a0e3a;--background:#43185c;--background-light:#7a3fa3;--primary:#6ee7b7;--primary-light:#b7f5da;--highlight:#d9f99d;--on-primary:#0b2a22}
+/* Wine + peach */
+body.page-feedback{--background-dark:#3a0d1f;--background:#5a1630;--background-light:#8c2d52;--primary:#ffb68a;--primary-light:#ffd9bf;--highlight:#ffe3c2;--on-primary:#3a0d1f}
+/* Slate + sky blue */
+body.page-login{--background-dark:#0e1620;--background:#172433;--background-light:#2f4a66;--primary:#4cc9f0;--primary-light:#9ae6fa;--highlight:#bdf0ff;--on-primary:#06202b}
+/* Forest + lime */
+body.page-checkout{--background-dark:#0f2418;--background:#17402a;--background-light:#2c7a4d;--primary:#c6f24a;--primary-light:#e2fb94;--highlight:#eaffa8;--on-primary:#12260f}
+/* Graphite + violet */
+body.page-admin{--background-dark:#141414;--background:#232226;--background-light:#4a4658;--primary:#b794f6;--primary-light:#d9c7fb;--highlight:#e6d9ff;--on-primary:#1b1030}
+/* Button text always uses the page's own dark tone so it stays readable */
+body[class] .btn,body[class] .btn-small:not([style*="failure"]):not(.col-btn):not(.pg):not(.view-details):not(.secondary-btn),body[class] .logout-link{color:var(--on-primary) !important;font-weight:600}
+body[class] .searchbox button{color:var(--on-primary)}
+/* Outlined buttons keep light text */
+body[class] .view-details{color:var(--white) !important}
+body[class] .secondary-btn{color:var(--primary) !important}
+
+/* 2. Accessibility */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.fa-bars:focus-visible{outline:3px solid var(--highlight);outline-offset:2px}
+html{-webkit-text-size-adjust:100%}
+img{height:auto}
+
+/* 3. Navigation: hamburger menu on tablets and phones, on every page */
+.login-container{display:flex;align-items:center}
+.responsive-nav-content .login-container{justify-content:center}
+@media (max-width:860px){
+  header nav.container>ul,header nav.container>.login-container{display:none}
+  .responsive-nav{display:block !important}
+  .responsive-nav i{font-size:1.5rem}
+  .responsive-nav-content{width:min(20rem,92vw)}
+}
+header nav{gap:1rem}
+.footer{flex-wrap:wrap;gap:1rem}
+
+/* 4. Destinations page */
+.filter-price-option.is-active{color:var(--primary) !important;font-weight:700}
+.filter-rating>div{padding:.15rem .4rem;border-radius:.5rem;width:max-content}
+.filter-rating>div.is-active{outline:2px solid var(--primary)}
+.detail-list{padding-left:1.25rem;list-style:disc;color:var(--white-light)}
+#destination-dialog{overflow-y:auto;color:var(--white)}
+#destination-dialog h2,#destination-dialog h4{margin-bottom:.5rem}
+@media (max-width:900px){
+  section.destinations{grid-template-columns:1fr;grid-template-areas:"toolbar" "sidebar" "maincontent"}
+  section.destinations .sidebar{align-self:stretch}
+  section.destinations .toolbar{flex-wrap:wrap;gap:1rem}
+}
+@media (max-width:700px){
+  #blank{grid-template-columns:1fr !important}
+  section.destinations .main-content{padding:1rem;border-width:4px}
+  #destination-dialog{padding:1rem;max-height:92vh;width:96vw}
+  #destination-img-container,#destination-img-container img{height:14rem !important}
+  .col-btns{display:none}
+}
+
+/* 5. Cart */
+#table{display:block;overflow-x:auto;white-space:nowrap}
+@media (max-width:700px){.checkout-container{flex-direction:column;gap:1.25rem;align-items:flex-start !important}.cart-section{padding-block:4rem !important}}
+
+/* 6. Login */
+@media (max-width:520px){#box{margin-block:2rem !important}.logSignTogle,.main>*{width:88% !important}}
+
+/* 7. Admin */
+@media (max-width:900px){
+  .admin{grid-template-columns:1fr !important;grid-template-areas:"sidebar" "maincontent" !important}
+  .admin .main-content,.admin #blank{overflow-x:auto}
+}
+@media (max-width:700px){.admin #blank{grid-template-columns:1fr !important}}
+
+/* 8. Respect reduced motion for the reveal effect */
+@media (prefers-reduced-motion:reduce){.fade-in{opacity:1;transform:none}}
+
+/* 9. Long headings must wrap on phones */
+@media (max-width:600px){
+  .feedback h1,.responsive_char{font-size:2rem !important;white-space:normal !important;overflow-wrap:anywhere}
+  h1,h2{overflow-wrap:anywhere}
+}
+
+/* 10. Home page search suggestions */
+.hero-section .searchbox{position:relative}
+.suggest{position:absolute;top:calc(100% + .5rem);left:0;right:0;z-index:60;background:#fff;color:#12201f;border-radius:1.25rem;box-shadow:0 12px 30px rgba(0,0,0,.35);overflow:hidden;text-align:left;list-style:none;padding:.35rem}
+.suggest[hidden]{display:none}
+.suggest li{display:flex;justify-content:space-between;gap:1rem;padding:.6rem .9rem;border-radius:.8rem;cursor:pointer;font-size:.95rem}
+.suggest li span{color:#5b6b6a;font-size:.85rem}
+.suggest li.active,.suggest li:hover{background:#e8f3f1}
+.suggest .all{font-weight:600;color:#0b4a47}
+
+@media (max-width:700px){#mainsearch{flex-basis:100%}}
