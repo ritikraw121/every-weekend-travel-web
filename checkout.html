@@ -211,7 +211,7 @@ async function getUser() {
         let data= await res.json();
         // console.log(data[0].cart);
         user=data[0];
-        cartItems=data[0].cart;
+        cartItems = (user && Array.isArray(user.cart)) ? user.cart : [];
         if(cartItems.length==0){
             showEmpty();
             document.querySelector('.checkout-container').style.display="none";
